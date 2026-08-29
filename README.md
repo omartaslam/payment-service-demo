@@ -37,3 +37,4 @@ bandit -r src/ -ll              # SAST
    watch the gate fail the PR. 4. Fix → green → CODEOWNERS approve → merge.
 
 That is the controlled handoff from the infographic, running for real.
+
