@@ -1,0 +1,3 @@
+# Payments domain changes require review from a payments owner.
+/src/          @payments-lead
+/tests/        @payments-lead

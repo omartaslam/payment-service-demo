@@ -1,0 +1,44 @@
+name: CI — payment-service (PAY-4821)
+
+# The gates an agent's PR must pass before a human can merge.
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest bandit
+
+      - name: Run tests (acceptance criteria)
+        run: python -m pytest tests/ -v
+
+      - name: SAST security scan (bandit)
+        run: bandit -r src/ -ll        # fail on medium+ severity issues
+
+      - name: Secret scan (no hard-coded credentials)
+        run: |
+          if grep -rEn "(password|secret|api_key|token)\s*=\s*[\"'][A-Za-z0-9]{8,}" src/ ; then
+            echo "::error::possible hard-coded secret found"; exit 1
+          fi
+          echo "no hard-coded secrets detected"
+
+      - name: PCI check (no PAN patterns in source)
+        run: |
+          if grep -rEn "\b[0-9]{13,19}\b" src/ ; then
+            echo "::error::possible card number (PAN) in source"; exit 1
+          fi
+          echo "no PAN patterns in source"
